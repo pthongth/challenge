@@ -1,0 +1,28 @@
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    pull_policy: build # plain `docker compose up` always rebuilds — no --build needed
+    ports:
+      - "8080:8080"   # REST
+      - "50051:50051" # gRPC
+    env_file: .env # JWT_SECRET and friends live here
+    environment:
+      # Docker-specific override: inside the compose network MongoDB is
+      # reachable as "mongo", not localhost. `environment` beats `env_file`.
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo-data:

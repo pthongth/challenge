@@ -1,0 +1,12 @@
+/bin/
+/api
+*.exe
+
+coverage.out
+coverage.html
+
+docs/
+
+.idea/
+.vscode/
+.DS_Store
